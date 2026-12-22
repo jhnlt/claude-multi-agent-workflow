@@ -28,13 +28,14 @@ const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash']);
 const VALUE_OPTIONS = new Set(['-c', '--namespace', '--config-env', '--exec-path', '--super-prefix']);
 const ASSIGNMENT = /^([A-Za-z_]\w*)=(.*)$/s;
 
-function git(args, cwd) {
+function git(args, cwd, input) {
   return execFileSync('git', args, {
     cwd,
+    input,
     encoding: 'utf8',
     env: { ...process.env, LC_ALL: 'C' },
     maxBuffer: 256 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
   });
 }
 
@@ -82,7 +83,9 @@ function diskSignatures(root, files, index) {
       continue;
     }
     if (stat.isSymbolicLink()) {
-      result.set(file, `120000 ${fs.readlinkSync(full)}`);
+      // Git stores a symlink as a blob holding the target path.
+      const target = fs.readlinkSync(full, 'buffer');
+      result.set(file, `120000 ${git(['hash-object', '--stdin'], root, target).trim()}`);
     } else if (stat.isDirectory()) {
       const nested = fs.existsSync(path.join(full, '.git'));
       result.set(file, nested ? `160000 ${git(['rev-parse', 'HEAD'], full).trim()}` : index.get(file) || 'directory');

@@ -164,10 +164,12 @@ function skipHeredoc(source, start, { end, stripTabs, quoted }, events) {
   }
   if (!quoted) {
     const text = body.join('\n');
-    for (let at = text.indexOf('$('); at !== -1; at = text.indexOf('$(', at + 2)) {
+    let at = text.indexOf('$(');
+    while (at !== -1) {
       events.push({ type: 'open' });
-      read(text, at + 2, events);
+      const next = read(text, at + 2, events); // also reads any nested "$(...)"
       events.push({ type: 'close' });
+      at = text.indexOf('$(', next);
     }
   }
   return i;
