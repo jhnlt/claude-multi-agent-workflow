@@ -17,11 +17,11 @@ Claude is about to run, so it is not a security boundary and does not cover git 
 
 ## Install
 
-The plugin currently lives in `course-api/`. From the repository root, in Claude Code:
+The plugin lives at the repository root. From there, in Claude Code:
 
 ```
-/plugin marketplace add ./course-api
-/plugin install code-quality@code-quality-kit
+/plugin marketplace add ./
+/plugin install code-quality-kit@code-quality-kit
 ```
 
 ## A scoping decision: the reviewer cannot use Edit or Write
